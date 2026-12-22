@@ -31,6 +31,7 @@
   --ease-soft: cubic-bezier(.22, .8, .22, 1);
   --card-radius: clamp(20px, 3.2vw, 56px);
   --modal-radius: clamp(22px, 3.4vw, 58px);
+  --flow-gradient: linear-gradient(180deg, #373360 0%, #312d5a 16%, #262247 36%, #1d1a35 60%, #19172c 82%, #19172c 100%);
 }
 
 *,
@@ -370,6 +371,24 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   user-select: none;
   -webkit-user-drag: none;
 }
+/* Extra illustrations for a deck with more than two cards: kept out of the
+   visible stack, available to the modal and brought forward on demand. */
+.card-extra { display: none; }
+
+/* While GSAP is swapping the two strip layers, switch off hover transforms
+   and their transitions so inline animation transforms are exact. */
+.card-stack.is-swapping,
+.card-stack.is-swapping:hover,
+.card-stack.is-swapping:focus-visible { transform: none; }
+.card-stack.is-swapping .card-layer,
+.card-stack.is-swapping:hover .card-layer,
+.card-stack.is-swapping:focus-visible .card-layer { transition: none; }
+.card-stack.is-swapping .card-front,
+.card-stack.is-swapping .card-back,
+.card-stack.is-swapping:hover .card-front,
+.card-stack.is-swapping:hover .card-back,
+.card-stack.is-swapping:focus-visible .card-front,
+.card-stack.is-swapping:focus-visible .card-back { transform: none; }
 
 @media (hover: hover) and (pointer: fine) {
   .card-stack:hover { transform: scale(1.012); }
@@ -449,7 +468,7 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   overflow: hidden;
   padding: clamp(98px, 14vw, 140px) clamp(20px, 6vw, 64px) 0;
   color: #f6f5fb;
-  background: linear-gradient(180deg, #373360 0%, #312d5a 16%, #262247 36%, #1d1a35 60%, #19172c 82%, #19172c 100%);
+  background: var(--flow-gradient);
   isolation: isolate;
 }
 .bio-inner {
@@ -682,6 +701,7 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   width: max-content;
   height: 100vh;
   height: 100svh;
+  background: #19172c;
 }
 .has-pin .row-two {
   position: absolute;
@@ -693,6 +713,9 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   width: max-content;
   height: 100vh;
   height: 100svh;
+  /* Fallback colour behind the panels so a sub-pixel browser seam between
+     collaboration and contact is white, never the dark page background. */
+  background: linear-gradient(90deg, #19172c 0%, #19172c 32%, #4f4990 34%, #7570a8 46%, #ffffff 62%, #ffffff 100%);
 }
 .has-pin .panel {
   position: relative;
@@ -798,19 +821,22 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
 /* Collaboration on the pinned stage */
 .has-pin .collab-panel {
   padding: 0;
-  /* Left edge continues the bio's right-edge gradient exactly; the overlay
-     fades in the indigo-to-white collaboration gradient and ends in pure white
-     so the hand-off to the white contact panel is seamless. */
-  background: linear-gradient(180deg, #373360 0%, #312d5a 16%, #262247 36%, #1d1a35 60%, #19172c 82%, #19172c 100%);
-}
-.has-pin .collab-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, #4f4990 0%, #5a5496 22%, #6b65a3 46%, #8a85b3 66%, #c7c4da 84%, #ffffff 94%, #ffffff 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
+  /* One layered background, no pseudo-element or mask: the left edge is
+     transparent so the exact bio gradient shows through, then it blends into
+     indigo and reaches pure white at the right edge where contact begins. */
+  background-image:
+    linear-gradient(90deg,
+      rgba(79, 73, 144, 0) 0%,
+      rgba(84, 78, 147, .55) 6%,
+      rgba(79, 73, 144, .92) 14%,
+      #4f4990 20%,
+      #5a5496 32%,
+      #6b65a3 48%,
+      #8a85b3 66%,
+      #c7c4da 84%,
+      #ffffff 94%,
+      #ffffff 100%),
+    var(--flow-gradient);
 }
 .has-pin .collab-heading {
   position: absolute;
@@ -945,11 +971,6 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   }
 
   /* Collaboration — stacked compact layout, text sits directly on the gradient */
-  .has-pin .collab-panel::before {
-    /* Keep the content area dark enough for white text and fade to white on
-       the right, where it meets the white contact panel. */
-    background: linear-gradient(90deg, #4f4990 0%, #585295 26%, #62609b 48%, #6c67a3 68%, #7570a8 80%, #9995be 88%, #cfcddf 95%, #ffffff 100%);
-  }
   .has-pin .collab-panel {
     display: flex;
     flex-direction: column;
@@ -961,6 +982,21 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
     scrollbar-width: thin;
     scrollbar-color: rgba(240, 217, 140, .45) transparent;
     -webkit-overflow-scrolling: touch;
+    /* Slightly darker for longer, fading to white at the right edge */
+    background-image:
+      linear-gradient(90deg,
+        rgba(79, 73, 144, 0) 0%,
+        rgba(82, 76, 146, .55) 6%,
+        rgba(86, 80, 149, .92) 14%,
+        #575192 20%,
+        #585295 26%,
+        #62609b 48%,
+        #6c67a3 68%,
+        #7570a8 80%,
+        #9995be 88%,
+        #cfcddf 95%,
+        #ffffff 100%),
+      var(--flow-gradient);
   }
   .has-pin .collab-heading {
     position: relative;
@@ -1066,6 +1102,8 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   box-shadow:
     0 40px 90px -30px rgba(0, 0, 0, .8),
     0 14px 30px -14px rgba(0, 0, 0, .55);
+  transition: transform .55s var(--ease-soft), box-shadow .55s var(--ease-soft);
+  will-change: transform;
 }
 .modal-front { inset: 0; z-index: 2; }
 .modal-back {
@@ -1074,10 +1112,22 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   top: calc(var(--offset-y) * -1%);
   width: calc(var(--back-scale) * 100%);
   aspect-ratio: var(--back-ratio);
+  cursor: pointer;
   box-shadow:
     0 30px 60px -26px rgba(0, 0, 0, .7),
     0 8px 18px -10px rgba(0, 0, 0, .5);
 }
+/* Hover reveals the peeking card in the modal just like the strip cards;
+   clicking that back card flips it to the front. */
+@media (hover: hover) and (pointer: fine) {
+  .modal-stack:not(.is-swapping):hover .modal-front {
+    transform: translate(-2.1%, 1.4%) rotate(-1.05deg);
+  }
+  .modal-stack:not(.is-swapping):hover .modal-back {
+    transform: translate(2.5%, -2.1%) rotate(1.1deg);
+  }
+}
+.modal-stack.is-swapping .modal-card { transition: none; }
 .modal-card img {
   display: block;
   width: 100%;

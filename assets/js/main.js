@@ -38,22 +38,48 @@
 
   var themeEls = Array.prototype.slice.call(document.querySelectorAll('.theme'));
   var themes = themeEls.map(function (el) {
-    var frontImg = el.querySelector('.card-front img');
-    var backImg = el.querySelector('.card-back img');
+    var btn = el.querySelector('.card-stack');
+    var frontRatio = parseFloat(el.dataset.frontRatio) || 1.4;
+    var backRatio = parseFloat(el.dataset.backRatio) || frontRatio;
+    /* Deck order starts as [front, back, ...extras]. Front and back are the
+       designed pair; optional .card-extra layers (hidden in the strip) let a
+       theme hold any number of extra illustrations for the modal deck. */
+    var layers = [];
+    var frontLayer = btn.querySelector('.card-front');
+    var backLayer = btn.querySelector('.card-back');
+    if (frontLayer) layers.push(frontLayer);
+    if (backLayer) layers.push(backLayer);
+    Array.prototype.forEach.call(btn.querySelectorAll('.card-extra'), function (layer) {
+      layers.push(layer);
+    });
+    var illustrations = layers.map(function (layer, idx) {
+      var img = layer.querySelector('img');
+      var w = parseFloat(img.getAttribute('width'));
+      var h = parseFloat(img.getAttribute('height'));
+      var ratio = parseFloat(layer.dataset.ratio);
+      if (!ratio) {
+        if (idx === 0) ratio = frontRatio;
+        else if (idx === 1) ratio = backRatio;
+        else if (w && h) ratio = w / h;
+        else ratio = frontRatio;
+      }
+      return {
+        src: img.getAttribute('src'),
+        alt: img.getAttribute('alt') || (el.dataset.title + ' illustration'),
+        ratio: ratio
+      };
+    });
     return {
       el: el,
-      btn: el.querySelector('.card-stack'),
+      btn: btn,
       theme: el.dataset.theme,
       title: el.dataset.title,
-      /* Two stacked illustrations per theme: front layer first, back second. */
-      illustrations: [
-        { src: frontImg.getAttribute('src'), alt: frontImg.getAttribute('alt') || el.dataset.title },
-        { src: backImg.getAttribute('src'), alt: backImg.getAttribute('alt') || (el.dataset.title + ' illustration') }
-      ],
-      ratios: [parseFloat(el.dataset.frontRatio), parseFloat(el.dataset.backRatio)],
+      illustrations: illustrations,
+      order: illustrations.map(function (_, idx) { return idx; }),
       offsetX: parseFloat(el.dataset.offsetX),
       offsetY: parseFloat(el.dataset.offsetY),
-      backScale: parseFloat(el.dataset.backScale)
+      backScale: parseFloat(el.dataset.backScale),
+      swapping: false
     };
   });
 
@@ -280,12 +306,156 @@
   });
 
   /* ------------------------------------------------------------------------
+     Card deck helpers — any number of illustrations per theme
+     ------------------------------------------------------------------------ */
+  function bringToFront(t, illo) {
+    var pos = t.order.indexOf(illo);
+    if (pos <= 0) return;
+    t.order.splice(pos, 1);
+    t.order.unshift(illo);
+  }
+
+  /* Keep the strip's two visible layers in sync with the deck order:
+     front = top card, back = card peeking out behind it. */
+  function applyThemeOrder(index, illoIndex) {
+    var t = themes[index];
+    var n = t.illustrations.length;
+    if (!n) return;
+    var target = ((illoIndex % n) + n) % n;
+    bringToFront(t, target);
+    var front = t.illustrations[t.order[0]];
+    var behind = t.illustrations[t.order.length > 1 ? t.order[1] : t.order[0]];
+    var frontImg = t.btn.querySelector('.card-front img');
+    var backImg = t.btn.querySelector('.card-back img');
+    frontImg.src = front.src;
+    frontImg.alt = front.alt;
+    backImg.src = behind.src;
+    backImg.alt = behind.alt;
+  }
+
+  /* FLIP-style swap with a generous arc, like physically swapping two cards:
+     the clicked/back card is pulled up-right and rotates clockwise, while the
+     front card is pushed down-left and rotates counter-clockwise (the hover
+     direction, exaggerated), then they cross over into each other's places.
+     `incomingEl` already holds the new front illustration at its new layout and
+     `outgoingEl` the old front at the back layout. */
+  function runFlipSwap(incomingEl, outgoingEl, oldIncomingRect, oldOutgoingRect, opts) {
+    opts = opts || {};
+    var newFront = incomingEl.getBoundingClientRect();
+    var newBack = outgoingEl.getBoundingClientRect();
+    if (!newFront.width || !newBack.width) {
+      if (opts.onComplete) opts.onComplete();
+      return null;
+    }
+    var ix = oldIncomingRect.left - newFront.left;
+    var iy = oldIncomingRect.top - newFront.top;
+    var isx = oldIncomingRect.width / newFront.width;
+    var isy = oldIncomingRect.height / newFront.height;
+    var ox = oldOutgoingRect.left - newBack.left;
+    var oy = oldOutgoingRect.top - newBack.top;
+    var osx = oldOutgoingRect.width / newBack.width;
+    var osy = oldOutgoingRect.height / newBack.height;
+    var dur = reduceQuery.matches ? 0.01 : (opts.duration || 0.55);
+    var rot = opts.rotation != null ? opts.rotation : 7.5;
+    var pushX = newFront.width * (opts.pushX != null ? opts.pushX : 0.065);
+    var pushY = newFront.height * (opts.pushY != null ? opts.pushY : 0.075);
+    var half = dur * 0.44;
+    var rest = dur - half;
+
+    var tl = gsap.timeline({
+      onComplete: function () {
+        gsap.set([incomingEl, outgoingEl], { clearProps: 'transform,transformOrigin,zIndex' });
+        if (opts.onComplete) opts.onComplete();
+      }
+    });
+    /* t = 0 matches the old state exactly: outgoing (old front) on top in the
+       front slot, incoming (clicked back card) behind in the back slot. */
+    tl.set(outgoingEl, { x: ox, y: oy, scaleX: osx, scaleY: osy, rotation: 0, transformOrigin: '50% 50%', zIndex: 4 });
+    tl.set(incomingEl, { x: ix, y: iy, scaleX: isx, scaleY: isy, rotation: 0, transformOrigin: '50% 50%', zIndex: 3 });
+
+    /* Phase 1 — exaggerate the hover fan-out: clicked card lifts up-right and
+       tilts clockwise; front card slides down-left and tilts counter-clockwise. */
+    tl.to(incomingEl, {
+      x: ix + pushX,
+      y: iy - pushY,
+      rotation: rot,
+      scaleX: isx + (1 - isx) * 0.5 + 0.035,
+      scaleY: isy + (1 - isy) * 0.5 + 0.035,
+      duration: half,
+      ease: 'power2.out'
+    }, 0);
+    tl.to(outgoingEl, {
+      x: ox - pushX * 0.92,
+      y: oy + pushY * 0.92,
+      rotation: -rot,
+      scaleX: osx + (1 - osx) * 0.5 - 0.02,
+      scaleY: osy + (1 - osy) * 0.5 - 0.02,
+      duration: half,
+      ease: 'power2.out'
+    }, 0);
+
+    /* Now they are separated diagonally: the pulled-out card crosses over to
+       the front slot while the other one settles into the back slot. */
+    tl.set(incomingEl, { zIndex: 6 });
+    tl.set(outgoingEl, { zIndex: 2 });
+    tl.to(incomingEl, {
+      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1,
+      duration: rest,
+      ease: 'power3.inOut'
+    }, half);
+    tl.to(outgoingEl, {
+      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1,
+      duration: rest,
+      ease: 'power3.inOut'
+    }, half);
+    return tl;
+  }
+
+  function flipStripTo(index, targetIllo, done) {
+    var t = themes[index];
+    if (t.swapping) return;
+    if (targetIllo === t.order[0]) {
+      if (done) done();
+      return;
+    }
+    if (reduceQuery.matches || !hasGsap) {
+      applyThemeOrder(index, targetIllo);
+      if (done) done();
+      return;
+    }
+    t.swapping = true;
+    var btn = t.btn;
+    var frontLayer = btn.querySelector('.card-front');
+    var backLayer = btn.querySelector('.card-back');
+    btn.classList.add('is-swapping');
+    void frontLayer.offsetWidth;
+    var oldFrontRect = frontLayer.getBoundingClientRect();
+    var oldBackRect = backLayer.getBoundingClientRect();
+    applyThemeOrder(index, targetIllo);
+    runFlipSwap(frontLayer, backLayer, oldBackRect, oldFrontRect, {
+      duration: 0.48,
+      rotation: 7.5,
+      pushX: 0.065,
+      pushY: 0.075,
+      onComplete: function () {
+        btn.classList.remove('is-swapping');
+        t.swapping = false;
+        if (done) done();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Modal — shows the clicked theme and browses its illustrations
      ------------------------------------------------------------------------ */
   var modalIndex = 0;
   var modalIllo = 0;
   var modalTrigger = null;
   var lastModalFocus = null;
+  var modalSwitching = false;
+  var modalPending = 0;
+  var modalFrontCard = modalStack.querySelector('.modal-front');
+  var modalBackCard = modalStack.querySelector('.modal-back');
   var modalUI = null;
   if (modalClose && modalPrev && modalNext && modalTitle) {
     modalUI = [modalClose, modalPrev, modalNext, modalTitle];
@@ -296,17 +466,12 @@
     return {
       open: reduced ? 0.01 : 0.68,
       close: reduced ? 0.01 : 0.56,
-      switch: reduced ? 0.01 : 0.34,
       ui: reduced ? 0.01 : 0.35
     };
   }
 
-  function layerFor(btn, illoIndex) {
-    return btn.querySelector(illoIndex === 1 ? '.card-back' : '.card-front');
-  }
-
-  function measureLayer(btn, illoIndex) {
-    var el = layerFor(btn, illoIndex) || btn.querySelector('.card-front');
+  function measureCardFront(btn) {
+    var el = btn.querySelector('.card-front');
     var rect = el.getBoundingClientRect();
     var cx = rect.left + rect.width / 2;
     var cy = rect.top + rect.height / 2;
@@ -332,23 +497,21 @@
     var t = themes[index];
     var total = t.illustrations.length;
     modalIndex = index;
-    modalIllo = ((illoIndex % total) + total) % total;
+    /* Move the chosen illustration to the top of the deck and keep the strip
+       in sync, so the order stays put when the modal closes. */
+    applyThemeOrder(index, illoIndex);
+    modalIllo = t.order[0];
     modalStack.dataset.theme = t.theme;
 
-    /* The selected illustration is in front; the next one peeks out behind. */
-    var active = t.illustrations[modalIllo];
-    var behindIndex = total > 1 ? (modalIllo + 1) % total : modalIllo;
-    var behind = t.illustrations[behindIndex];
-    var activeRatio = t.ratios[modalIllo] || t.ratios[0];
-    var behindRatio = t.ratios[behindIndex] || t.ratios[0];
-
+    var active = t.illustrations[t.order[0]];
+    var behind = t.illustrations[t.order.length > 1 ? t.order[1] : t.order[0]];
     modalFrontImg.src = active.src;
     modalFrontImg.alt = active.alt;
     modalBackImg.src = behind.src;
     modalBackImg.alt = '';
     modalTitle.textContent = t.title;
 
-    modalStack.style.setProperty('--back-ratio', behindRatio);
+    modalStack.style.setProperty('--back-ratio', behind.ratio);
     modalStack.style.setProperty('--offset-x', t.offsetX * 100);
     modalStack.style.setProperty('--offset-y', t.offsetY * 100);
     modalStack.style.setProperty('--back-scale', t.backScale);
@@ -359,9 +522,9 @@
     var vh = window.innerHeight;
 
     function dimsFor(W) {
-      var H = W / activeRatio;
+      var H = W / active.ratio;
       var backW = W * t.backScale;
-      var backH = backW / behindRatio;
+      var backH = backW / behind.ratio;
       var topOver = H * t.offsetY;
       var bottomExtent = Math.max(H, backH - topOver);
       return { W: W, H: H, topOver: topOver, visW: Math.max(W, t.offsetX * W + backW), visH: topOver + bottomExtent };
@@ -387,16 +550,21 @@
   function openModal(index, illoIndex, trigger) {
     if (modalOpen) return;
     modalOpen = true;
+    modalPending = 0;
     modalTrigger = trigger || themes[index].btn;
     lastModalFocus = document.activeElement;
 
+    if (hasGsap) {
+      gsap.killTweensOf([modalFrontCard, modalBackCard]);
+      gsap.set([modalFrontCard, modalBackCard], { clearProps: 'transform,transformOrigin,zIndex' });
+    }
     setModalTheme(index, illoIndex);
     modal.hidden = false;
     docEl.classList.add('no-scroll');
 
     var d = modalDurations();
     var target = modalStack._target;
-    var src = measureLayer(modalTrigger, modalIllo);
+    var src = measureCardFront(modalTrigger);
     var scale = src.width / target.width;
     var dx = src.left - target.left;
     var dy = src.top - target.top;
@@ -406,13 +574,7 @@
     gsap.set(modalDots, { opacity: 0 });
     gsap.set(modalBackdrop, { opacity: 0 });
 
-    gsap.to(modalStack, {
-      x: 0,
-      y: 0,
-      scale: 1,
-      duration: d.open,
-      ease: 'power3.inOut'
-    });
+    gsap.to(modalStack, { x: 0, y: 0, scale: 1, duration: d.open, ease: 'power3.inOut' });
     gsap.to(modalBackdrop, { opacity: 1, duration: Math.max(0.01, d.open * 0.7), ease: 'power1.out' });
     gsap.to(modalUI, {
       opacity: 1,
@@ -436,10 +598,14 @@
   }
 
   function finishClose() {
+    modalSwitching = false;
+    modalPending = 0;
     modalOpen = false;
     modal.hidden = true;
     modalTrigger = null;
+    modalStack.classList.remove('is-swapping');
     gsap.set(modalStack, { clearProps: 'transform,opacity' });
+    gsap.set([modalFrontCard, modalBackCard], { clearProps: 'transform,transformOrigin,zIndex' });
     gsap.set(modalUI, { clearProps: 'opacity,transform' });
     gsap.set(modalDots, { clearProps: 'opacity' });
     gsap.set(modalBackdrop, { clearProps: 'opacity' });
@@ -452,11 +618,15 @@
   function closeModal() {
     if (!modalOpen) return;
     if (hasGsap) {
-      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots]);
+      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots, modalFrontCard, modalBackCard]);
+      gsap.set([modalFrontCard, modalBackCard], { clearProps: 'transform,transformOrigin,zIndex' });
     }
+    modalSwitching = false;
+    modalPending = 0;
+    modalStack.classList.remove('is-swapping');
     var d = modalDurations();
     var target = modalStack._target;
-    var src = measureLayer(modalTrigger || themes[modalIndex].btn, modalIllo);
+    var src = measureCardFront(modalTrigger || themes[modalIndex].btn);
     var offscreen =
       src.left > window.innerWidth ||
       src.top > window.innerHeight ||
@@ -484,38 +654,73 @@
     }
   }
 
-  function switchIllustration(dir) {
-    if (!modalOpen) return;
+  function flipModalTo(illoIndex) {
+    if (!modalOpen || modalSwitching) return;
     var t = themes[modalIndex];
     var total = t.illustrations.length;
     if (total < 2) return;
+    var target = ((illoIndex % total) + total) % total;
+    if (target === t.order[0]) return;
     if (hasGsap) {
-      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots]);
+      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots, modalFrontCard, modalBackCard]);
+      gsap.set(modalStack, { x: 0, y: 0, scale: 1, opacity: 1 });
+      gsap.set(modalUI, { opacity: 1 });
+      gsap.set(modalBackdrop, { opacity: 1 });
+      gsap.set(modalDots, { opacity: 1 });
+      gsap.set([modalFrontCard, modalBackCard], { clearProps: 'transform,transformOrigin,zIndex' });
     }
-    var next = (modalIllo + dir + total) % total;
-    setModalTheme(modalIndex, next);
-
-    var d = modalDurations();
-    gsap.set(modalUI, { opacity: 1 });
-    gsap.set(modalBackdrop, { opacity: 1 });
-    gsap.set(modalDots, { opacity: 1 });
-    gsap.fromTo(
-      modalStack,
-      { scale: 0.94, opacity: 0, transformOrigin: '0 0' },
-      {
-        scale: 1,
-        opacity: 1,
-        transformOrigin: '0 0',
-        duration: d.switch,
-        ease: 'power2.out'
+    if (reduceQuery.matches || !hasGsap) {
+      setModalTheme(modalIndex, target);
+      return;
+    }
+    modalStack.classList.add('is-swapping');
+    var oldFrontRect = modalFrontCard.getBoundingClientRect();
+    var oldBackRect = modalBackCard.getBoundingClientRect();
+    modalSwitching = true;
+    setModalTheme(modalIndex, target);
+    runFlipSwap(modalFrontCard, modalBackCard, oldBackRect, oldFrontRect, {
+      duration: 0.58,
+      rotation: 7.5,
+      pushX: 0.065,
+      pushY: 0.075,
+      onComplete: function () {
+        modalStack.classList.remove('is-swapping');
+        modalSwitching = false;
+        if (modalPending) {
+          var step = modalPending > 0 ? 1 : -1;
+          modalPending -= step;
+          switchIllustration(step);
+        }
       }
-    );
+    });
+  }
+
+  function switchIllustration(dir) {
+    if (!modalOpen) return;
+    if (modalSwitching) {
+      modalPending += dir;
+      return;
+    }
+    var t = themes[modalIndex];
+    var total = t.illustrations.length;
+    if (total < 2) return;
+    flipModalTo((t.order[0] + dir + total) % total);
   }
 
   themes.forEach(function (t, i) {
     t.btn.addEventListener('click', function (e) {
-      var layer = e.target && e.target.closest ? e.target.closest('.card-back') : null;
-      openModal(i, layer ? 1 : 0, t.btn);
+      if (t.swapping || modalOpen) return;
+      var n = t.illustrations.length;
+      var onBack = e.target && e.target.closest ? !!e.target.closest('.card-back') : false;
+      if (!onBack || n < 2) {
+        openModal(i, t.order[0], t.btn);
+        return;
+      }
+      var target = t.order[1];
+      /* Bring the clicked back card to the front first, then open it. */
+      flipStripTo(i, target, function () {
+        openModal(i, target, t.btn);
+      });
     });
   });
 
@@ -530,6 +735,14 @@
   if (modalNext) {
     modalNext.addEventListener('click', function () {
       switchIllustration(1);
+    });
+  }
+  if (modalBackCard) {
+    modalBackCard.addEventListener('click', function () {
+      if (!modalOpen || modalSwitching) return;
+      var t = themes[modalIndex];
+      if (t.illustrations.length < 2) return;
+      flipModalTo(t.order[1]);
     });
   }
   Array.prototype.forEach.call(modal.querySelectorAll('[data-modal-close]'), function (el) {

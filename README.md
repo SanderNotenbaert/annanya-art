@@ -20,12 +20,17 @@ JavaScript, ready for GitHub Pages.
     Q&A answers are open.
   - Portrait → landscape orientation changes switch cleanly between the pinned
     journey and the vertical flow fallback.
-- **Theme cards:** hover (or keyboard focus) makes the stacked printed cards
-  shift apart slightly. Clicking a card slides that illustration forward into a
-  large modal (clicking the exposed back card puts it in front instead). The
-  arrows or ←/→ keys cycle through the different illustrations of that theme,
-  with small dots showing the current one. Esc, the close button or the backdrop
-  closes it; focus is trapped and page scroll is locked while open.
+- **Theme cards:** hover (or keyboard focus) fans the stacked cards apart, on
+  the strip and inside the open modal. Clicking the front card opens the modal
+  with it in front; clicking the peeking back card (in the strip or in the
+  modal) flips it to the front with a physical swap animation — the clicked
+  card is pulled up-right and rotated further, the front card is pushed
+  down-left and rotated the other way, then they cross over into each other's
+  places. The modal's arrows or ←/→ keys cycle through every illustration of
+  that theme, with small dots showing the current one. The deck order is kept
+  when the modal closes, so the card you brought to the front stays on top in
+  the strip. Esc, the close button or the backdrop closes it; focus is trapped
+  and page scroll is locked while open.
 - **Header:** `Logo 4 1` (the wavy lines) is the menu button, next to the
   `Annanya` wordmark (top-left, as in the designs). The wordmark switches to
   its dark version over the white Contact panel. The menu is a compact popover
@@ -54,6 +59,22 @@ assets/fonts/               Baloo 2 + Baloo Bhai 2 woff2 (latin)
 assets/img/                 optimized images + favicons + og-image.jpg
 .nojekyll                   tells GitHub Pages to serve files as-is
 ```
+
+### More than two illustrations per theme
+
+The deck logic is not limited to two cards. Each `.card-stack` reads its
+illustrations from its layers: `.card-front` is card 0, `.card-back` is card 1,
+and any additional layer inside the same `.card-stack` becomes card 2, 3, …
+
+```html
+<span class="card-layer card-extra" data-ratio="1.4">
+  <img src="assets/img/your-extra-art.webp" alt="Description" width="1600" height="1120" loading="lazy">
+</span>
+```
+
+Extra layers stay out of the visible strip stack until they are brought
+forward; the modal dots, arrow/keyboard cycling, flip swap and remembered deck
+order all work with any number of illustrations.
 
 ## Content still to replace
 
