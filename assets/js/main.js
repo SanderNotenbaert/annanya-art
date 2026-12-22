@@ -940,6 +940,130 @@
   }, { passive: true });
 
   /* ------------------------------------------------------------------------
+     Hero ambience — faint hand-drawn waves drifting left behind the artwork
+     (\u201csame direction as the hair\u201d; the hair sway itself is CSS)
+     ------------------------------------------------------------------------ */
+  function initHeroWaves() {
+    var svg = document.getElementById('heroWaves');
+    var panel = document.getElementById('home');
+    if (!svg || !panel) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var defs = [
+      { y: 522, amp: 15, len: 420, phase: 0.4, speed: 0.36, tilt: -0.018, stroke: '#cfcde0', width: 1.5, opacity: 0.10 },
+      { y: 606, amp: 12, len: 360, phase: 2.1, speed: 0.44, tilt: 0.020, stroke: '#ffffff', width: 1.2, opacity: 0.065 },
+      { y: 692, amp: 18, len: 480, phase: 4.2, speed: 0.30, tilt: -0.012, stroke: '#cfcde0', width: 1.6, opacity: 0.085 },
+      { y: 780, amp: 13, len: 380, phase: 1.3, speed: 0.40, tilt: 0.015, stroke: '#f0d98c', width: 1.4, opacity: 0.065 },
+      { y: 868, amp: 16, len: 460, phase: 5.1, speed: 0.33, tilt: -0.020, stroke: '#cfcde0', width: 1.5, opacity: 0.075 }
+    ];
+
+    function makePath(def, isEcho) {
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('stroke', def.stroke);
+      path.setAttribute('stroke-width', isEcho ? (def.width * 0.8).toFixed(2) : def.width);
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      path.setAttribute('opacity', isEcho ? (def.opacity * 0.55).toFixed(3) : def.opacity);
+      svg.appendChild(path);
+      return path;
+    }
+
+    var waves = defs.map(function (def) {
+      return { def: def, main: makePath(def, false), echo: makePath(def, true) };
+    });
+
+    function buildPath(def, phase, dy, ampScale) {
+      var pts = [];
+      for (var x = -80; x <= 1080; x += 80) {
+        var angle = (x / def.len) * Math.PI * 2 + phase;
+        var wobble =
+          Math.sin(angle) * def.amp +
+          Math.sin(angle * 2.13 + def.phase * 1.7) * def.amp * 0.22;
+        var y = def.y + (x - 500) * def.tilt + dy + wobble * ampScale;
+        pts.push([x, y]);
+      }
+      var d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (var i = 1; i < pts.length - 1; i++) {
+        var mx = (pts[i][0] + pts[i + 1][0]) / 2;
+        var my = (pts[i][1] + pts[i + 1][1]) / 2;
+        d += ' Q ' + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+      }
+      var last = pts[pts.length - 1];
+      d += ' L ' + last[0].toFixed(1) + ' ' + last[1].toFixed(1);
+      return d;
+    }
+
+    function draw(t) {
+      for (var i = 0; i < waves.length; i++) {
+        var w = waves[i];
+        var base = w.def.phase + t * w.def.speed;
+        w.main.setAttribute('d', buildPath(w.def, base, 0, 1));
+        w.echo.setAttribute('d', buildPath(w.def, base + 0.33, 4.5, 0.9));
+      }
+    }
+
+    draw(0);
+
+    var reduceNow = reduceQuery.matches;
+    var visible = true;
+    var running = false;
+    var rafId = null;
+    var startedAt = null;
+    var elapsed = 0;
+
+    function frame(now) {
+      if (!running) return;
+      if (startedAt == null) startedAt = now;
+      draw(elapsed + (now - startedAt) / 1000);
+      rafId = window.requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || reduceNow || !visible || document.hidden) return;
+      running = true;
+      startedAt = null;
+      rafId = window.requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (!running) return;
+      running = false;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = null;
+      if (startedAt != null) {
+        elapsed += (window.performance.now() - startedAt) / 1000;
+        startedAt = null;
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) start();
+        else stop();
+      }, { threshold: 0.01 }).observe(panel);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if (reduceQuery.addEventListener) {
+      reduceQuery.addEventListener('change', function () {
+        reduceNow = reduceQuery.matches;
+        if (reduceNow) {
+          stop();
+          elapsed = 0;
+          draw(0);
+        } else {
+          start();
+        }
+      });
+    }
+
+    start();
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   function onPinQueryChange() {
@@ -977,6 +1101,7 @@
 
   // Initial mode.
   applyMode(false);
+  initHeroWaves();
 
   // Restore deep link hash.
   var initialHash = (location.hash || '').replace('#', '');
