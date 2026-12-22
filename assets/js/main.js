@@ -952,11 +952,11 @@
     var NS = 'http://www.w3.org/2000/svg';
 
     var heroStrokes = [
-      { x0: 64,  y: 128, span: 220, waves: 1.35, amp: 10, speed: 0.21, phase: 1.2, tilt: -0.012, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
-      { x0: 710, y: 150, span: 210, waves: 1.30, amp: 10, speed: 0.19, phase: 3.1, tilt: 0.018,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
-      { x0: 42,  y: 505, span: 250, waves: 1.50, amp: 11, speed: 0.23, phase: 0.4, tilt: -0.015, stroke: '#cfcde0', opacity: 0.062, width: 1.25 },
-      { x0: 300, y: 612, span: 210, waves: 1.35, amp: 10, speed: 0.20, phase: 2.2, tilt: 0.020,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
-      { x0: 52,  y: 725, span: 230, waves: 1.50, amp: 12, speed: 0.22, phase: 4.0, tilt: 0.015,  stroke: '#f0d98c', opacity: 0.052, width: 1.10 }
+      { x0: 40,  y: 128, span: 320, waves: 1.45, amp: 10, speed: 0.26, phase: 1.2, tilt: -0.012, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
+      { x0: 680, y: 150, span: 300, waves: 1.40, amp: 10, speed: 0.24, phase: 3.1, tilt: 0.018,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
+      { x0: 30,  y: 505, span: 360, waves: 1.60, amp: 11, speed: 0.29, phase: 0.4, tilt: -0.015, stroke: '#cfcde0', opacity: 0.062, width: 1.25 },
+      { x0: 430, y: 612, span: 310, waves: 1.45, amp: 10, speed: 0.25, phase: 2.2, tilt: 0.020,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
+      { x0: 30,  y: 725, span: 340, waves: 1.60, amp: 12, speed: 0.28, phase: 4.0, tilt: 0.015,  stroke: '#f0d98c', opacity: 0.052, width: 1.10 }
     ];
 
     function makePath(svg, stroke, isEcho) {
@@ -1012,20 +1012,20 @@
       var vw = window.innerWidth || 1;
       themeViewWidth = Math.max(1000, 1000 * (themesPanelEl.clientWidth / vw));
       themesSvg.setAttribute('viewBox', '0 0 ' + Math.round(themeViewWidth) + ' 1000');
-      var count = Math.max(2, Math.min(11, Math.round(themeViewWidth / 450)));
+      var count = Math.max(2, Math.min(11, Math.round(themeViewWidth / 470)));
       var spacing = themeViewWidth / count;
       var palette = ['#cfcde0', '#ffffff', '#cfcde0', '#cfcde0', '#f0d98c', '#cfcde0', '#ffffff', '#cfcde0', '#cfcde0', '#f0d98c', '#cfcde0'];
       /* Alternate strokes between the free band below the cards and the free
          band above them, so the waves appear over the full height too. */
       var ys = [860, 130, 910, 145, 820, 115, 895, 155, 840, 125, 925];
-      var spans = [230, 190, 260, 205, 240, 195, 270, 215, 185, 250, 200];
+      var spans = [330, 280, 360, 300, 340, 290, 380, 310, 270, 350, 295];
       var amps = [12, 10, 14, 11, 13, 10, 12, 11, 14, 11, 12];
       var opacities = [0.060, 0.050, 0.065, 0.046, 0.056, 0.068, 0.050, 0.060, 0.052, 0.064, 0.048];
       var widths = [1.2, 1.05, 1.3, 1.0, 1.1, 1.3, 1.05, 1.2, 1.1, 1.25, 1.05];
       var strokes = [];
       for (var i = 0; i < count; i++) {
-        var span = Math.min(spans[i % spans.length], spacing - 54);
-        if (span < 90) span = 90;
+        var span = Math.min(spans[i % spans.length], spacing - 66);
+        if (span < 110) span = 110;
         var centre = (i + 0.5) * spacing + Math.sin(i * 2.3 + 0.8) * spacing * 0.08;
         var x0 = centre - span / 2;
         if (x0 < 20) x0 = 20;
@@ -1036,7 +1036,7 @@
           span: span,
           waves: 1.25 + (i % 3) * 0.16,
           amp: amps[i % amps.length],
-          speed: 0.19 + (i % 3) * 0.025,
+          speed: 0.24 + (i % 3) * 0.03,
           phase: 0.6 + i * 1.7,
           tilt: (i % 2 === 0 ? -1 : 1) * (0.012 + (i % 3) * 0.004),
           stroke: palette[i % palette.length],
