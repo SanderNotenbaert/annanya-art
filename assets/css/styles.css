@@ -248,6 +248,20 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
 .hero-waves path,
 .themes-waves path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
+.hero-art-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* In the pinned horizontal journey the hero slides into the theme strip: fade
+   the illustration's right edge into the hero background so the section
+   boundary never slices through the artwork. */
+.has-pin .hero-art-wrap {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - clamp(32px, 9vw, 170px)), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - clamp(32px, 9vw, 170px)), rgba(0, 0, 0, 0) 100%);
+}
 .hero-art {
   position: absolute;
   right: -50vw;
@@ -255,7 +269,6 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   width: max(190vw, 720px);
   max-width: none;
   height: auto;
-  z-index: 1;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;

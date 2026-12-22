@@ -51,9 +51,11 @@ JavaScript, ready for GitHub Pages.
 - **Hero & themes ambience:** the hamburger icon, wordmark and welcome
   lettering twinkle very gently; the hair of the hero illustration sways from a
   pivot at the face so the long hair moves while the face stays still; and
-  sparse, long, faint hand-drawn waves drift leftwards behind the hero and
-  across the whole theme strip, with strokes in the upper and lower bands
-  (paused when both are off-screen).
+  long, faint hand-drawn waves drift leftwards behind the hero and continue
+  seamlessly across the whole theme strip (one shared coordinate system in the
+  pinned journey), with strokes in the upper and lower bands (paused when both
+  are off-screen). The hero illustration's right edge softly fades into the
+  hero background on the pinned journey so the theme strip never slices it.
   Reduced-motion users get the static illustration and waves.
 
 ## Structure

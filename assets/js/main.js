@@ -940,8 +940,9 @@
   }, { passive: true });
 
   /* ------------------------------------------------------------------------
-     Hero & themes ambience — sparse, short hand-drawn wave strokes drifting
-     left across the full journey (hero + theme strip). The hair sway is CSS.
+     Hero & themes ambience — long, faint hand-drawn waves drifting left across
+     the full journey. In the pinned journey hero and themes share one global
+     coordinate system, so each wave carries on seamlessly across the seam.
      ------------------------------------------------------------------------ */
   function initHeroWaves() {
     var heroSvg = document.getElementById('heroWaves');
@@ -950,12 +951,16 @@
     var themesPanelEl = document.getElementById('themes');
     if (!heroSvg || !heroPanel) return;
     var NS = 'http://www.w3.org/2000/svg';
+    var REF_X = 500;
 
-    var heroStrokes = [
-      { x0: -70, y: 112, span: 1140, waves: 2.50, amp: 12, speed: 0.25, phase: 1.1, tilt: -0.010, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
-      { x0: -70, y: 462, span: 1140, waves: 2.30, amp: 13, speed: 0.27, phase: 3.0, tilt: 0.012,  stroke: '#ffffff', opacity: 0.050, width: 1.05 },
-      { x0: -70, y: 600, span: 1140, waves: 2.80, amp: 14, speed: 0.24, phase: 0.3, tilt: -0.012, stroke: '#cfcde0', opacity: 0.060, width: 1.20 },
-      { x0: -70, y: 780, span: 1140, waves: 2.40, amp: 13, speed: 0.28, phase: 4.3, tilt: 0.010,  stroke: '#f0d98c', opacity: 0.050, width: 1.10 }
+    /* Units: 1000 = one viewport width horizontally / one viewport height
+       vertically. Wavelengths are fixed so hero and themes line up. */
+    var waveDefs = [
+      { y: 112, wavelength: 470, amp: 12, speed: 0.25, phase: 1.1, tilt: -0.010, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
+      { y: 470, wavelength: 500, amp: 13, speed: 0.27, phase: 3.0, tilt: 0.012,  stroke: '#ffffff', opacity: 0.050, width: 1.05 },
+      { y: 610, wavelength: 430, amp: 14, speed: 0.24, phase: 0.3, tilt: -0.012, stroke: '#cfcde0', opacity: 0.060, width: 1.20 },
+      { y: 850, wavelength: 480, amp: 14, speed: 0.26, phase: 4.3, tilt: 0.010,  stroke: '#cfcde0', opacity: 0.058, width: 1.20 },
+      { y: 930, wavelength: 520, amp: 12, speed: 0.29, phase: 1.8, tilt: -0.010, stroke: '#f0d98c', opacity: 0.050, width: 1.10 }
     ];
 
     function makePath(svg, stroke, isEcho) {
@@ -968,24 +973,25 @@
       return path;
     }
 
-    function mountScene(svg, strokes) {
+    function mountScene(svg, strokes, bounds) {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      return strokes.map(function (stroke) {
+      var items = strokes.map(function (stroke) {
         return { stroke: stroke, main: makePath(svg, stroke, false), echo: makePath(svg, stroke, true) };
       });
+      return { items: items, bounds: bounds };
     }
 
-    function buildStrokePath(stroke, t, isEcho) {
+    function buildStrokePath(stroke, t, isEcho, bounds) {
       var phase = stroke.phase + (isEcho ? 0.32 : 0) + t * stroke.speed;
       var amp = stroke.amp * (isEcho ? 0.9 : 1);
       var baseY = stroke.y + (isEcho ? 3.4 : 0);
-      var wavelength = stroke.span / stroke.waves;
-      var steps = Math.max(12, Math.min(72, Math.round(stroke.span / 65)));
+      var steps = Math.max(12, Math.min(72, Math.round((bounds.xMax - bounds.xMin) / 65)));
       var pts = [];
       for (var i = 0; i <= steps; i++) {
-        var x = stroke.x0 + (stroke.span * i) / steps;
-        var ang = ((x - stroke.x0) / wavelength) * Math.PI * 2 + phase;
-        var y = baseY + (x - stroke.x0 - stroke.span / 2) * stroke.tilt +
+        var x = bounds.xMin + ((bounds.xMax - bounds.xMin) * i) / steps;
+        var gx = x + bounds.xOffset;
+        var ang = ((gx - bounds.refX) / stroke.wavelength) * Math.PI * 2 + phase;
+        var y = baseY + (gx - bounds.refX) * stroke.tilt +
           Math.sin(ang) * amp + Math.sin(ang * 2.1 + stroke.phase) * amp * 0.18;
         pts.push([x, y]);
       }
@@ -1000,39 +1006,43 @@
       return d;
     }
 
-    var heroItems = mountScene(heroSvg, heroStrokes);
-    var themeItems = [];
+    var heroScene = mountScene(heroSvg, waveDefs, {
+      xMin: -70,
+      xMax: 1070,
+      xOffset: 0,
+      refX: REF_X
+    });
+    var themeScene = null;
     var themeViewWidth = 1000;
 
-    /* Long waves running the whole length of the theme strip; the strip is
-       wider than the viewport in pin mode, so its viewBox grows with it. */
     function buildThemeScene() {
       if (!themesSvg || !themesPanelEl) return;
       var vw = window.innerWidth || 1;
       themeViewWidth = Math.max(1000, 1000 * (themesPanelEl.clientWidth / vw));
       themesSvg.setAttribute('viewBox', '0 0 ' + Math.round(themeViewWidth) + ' 1000');
-      var span = themeViewWidth + 160;
-      var cycles = themeViewWidth / 480;
-      var strokes = [
-        { x0: -80, y: 130, span: span, waves: cycles * 1.00, amp: 12, speed: 0.25, phase: 0.7, tilt: -0.008, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
-        { x0: -80, y: 385, span: span, waves: cycles * 1.08, amp: 14, speed: 0.27, phase: 2.6, tilt: 0.010,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
-        { x0: -80, y: 865, span: span, waves: cycles * 0.94, amp: 15, speed: 0.26, phase: 4.1, tilt: -0.010, stroke: '#cfcde0', opacity: 0.058, width: 1.20 },
-        { x0: -80, y: 930, span: span, waves: cycles * 1.04, amp: 12, speed: 0.29, phase: 1.8, tilt: 0.012,  stroke: '#f0d98c', opacity: 0.050, width: 1.10 }
-      ];
-      themeItems = mountScene(themesSvg, strokes);
+      /* In the pinned journey the theme strip starts one viewport (1000 units)
+         after the hero, so offset it to continue the very same wave curves.
+         In the stacked flow fallback the theme strip is its own scene. */
+      var pinned = docEl.classList.contains('has-pin');
+      themeScene = mountScene(themesSvg, waveDefs, {
+        xMin: -70,
+        xMax: themeViewWidth + 70,
+        xOffset: pinned ? 1000 : 0,
+        refX: REF_X
+      });
     }
 
     buildThemeScene();
 
     function draw(t) {
-      var i;
-      for (i = 0; i < heroItems.length; i++) {
-        heroItems[i].main.setAttribute('d', buildStrokePath(heroItems[i].stroke, t, false));
-        heroItems[i].echo.setAttribute('d', buildStrokePath(heroItems[i].stroke, t, true));
-      }
-      for (i = 0; i < themeItems.length; i++) {
-        themeItems[i].main.setAttribute('d', buildStrokePath(themeItems[i].stroke, t, false));
-        themeItems[i].echo.setAttribute('d', buildStrokePath(themeItems[i].stroke, t, true));
+      var scenes = themeScene ? [heroScene, themeScene] : [heroScene];
+      for (var s = 0; s < scenes.length; s++) {
+        var scene = scenes[s];
+        for (var i = 0; i < scene.items.length; i++) {
+          var item = scene.items[i];
+          item.main.setAttribute('d', buildStrokePath(item.stroke, t, false, scene.bounds));
+          item.echo.setAttribute('d', buildStrokePath(item.stroke, t, true, scene.bounds));
+        }
       }
     }
 
