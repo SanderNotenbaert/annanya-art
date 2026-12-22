@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Anna’nya — Welcome to my little world</title>
+  <meta name="description" content="Portfolio of Anna’nya — artist, illustrator and maker of illustrated cards. Explore the themes, read a little about her, and get in touch.">
+  <meta name="theme-color" content="#19172c">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://annanya-art.com/">
+  <meta property="og:title" content="Anna’nya — Welcome to my little world">
+  <meta property="og:description" content="Artist, illustrator and maker of illustrated cards. Step into a little world of colour, warmth and quiet wonder.">
+  <meta property="og:image" content="https://annanya-art.com/assets/img/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Anna’nya — Welcome to my little world">
+  <meta name="twitter:description" content="Artist, illustrator and maker of illustrated cards. Step into a little world of colour, warmth and quiet wonder.">
+  <meta name="twitter:image" content="https://annanya-art.com/assets/img/og-image.jpg">
+
+  <link rel="preload" href="assets/fonts/baloo2-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/baloo-bhai-2-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/hero-illustration.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <!-- Persistent header: Logo 4 1 (wavy lines = menu button) + wordmark -->
+  <header class="site-header" id="siteHeader">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuOverlay">
+      <img src="assets/img/logo-icon.webp" alt="" width="87" height="61">
+    </button>
+    <a class="brand" href="#home" data-nav="home" aria-label="Anna’nya — back to the welcome">
+      <img class="brand-light" src="assets/img/logo-wordmark-light.webp" alt="Anna’nya" width="391" height="95">
+      <img class="brand-dark" src="assets/img/logo-wordmark-dark.webp" alt="Anna’nya" width="391" height="95">
+    </a>
+  </header>
+
+  <!-- Full-screen menu overlay -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
+      <span aria-hidden="true">×</span>
+    </button>
+    <nav class="menu-nav" aria-label="Sections">
+      <a href="#home" data-nav="home"><span class="menu-index">01</span> Welcome</a>
+      <a href="#themes" data-nav="themes"><span class="menu-index">02</span> Themes</a>
+      <a href="#about" data-nav="about"><span class="menu-index">03</span> About</a>
+      <a href="#collaboration" data-nav="collaboration"><span class="menu-index">04</span> Collaboration</a>
+      <a href="#contact" data-nav="contact"><span class="menu-index">05</span> Contact</a>
+    </nav>
+    <p class="menu-footnote">Illustration &amp; card art by Anna’nya</p>
+  </div>
+
+  <main class="journey" id="journey">
+    <div class="stage" id="stage">
+      <div class="camera" id="camera">
+
+        <!-- Row one: hero + scrolling themes -->
+        <div class="row row-one" id="rowOne">
+
+          <section class="panel hero-panel" id="home" data-header-theme="light" aria-label="Welcome">
+            <img class="hero-art" src="assets/img/hero-illustration.webp" alt="Illustration of a serene woman with long golden hair, eyes closed, wrapped in swirling white lines." width="2600" height="1412" fetchpriority="high" decoding="async">
+            <img class="hero-welcome" src="assets/img/welcome-script.webp" alt="Welcome to my little world" width="221" height="78">
+            <p class="scroll-hint" aria-hidden="true"><span>Scroll or swipe</span><span class="scroll-hint-line"></span></p>
+          </section>
+
+          <section class="themes-panel" id="themes" data-header-theme="light" aria-label="Portfolio themes">
+            <div class="themes-inner">
+
+              <article class="theme" data-theme="inner" data-title="Inner connection" data-front-ratio="1.40969" data-back-ratio="1.4467" data-offset-x="0.045" data-offset-y="0.082" data-back-scale="1">
+                <h2 class="theme-title">Inner connection</h2>
+                <button class="card-stack" type="button" aria-label="Open the “Inner connection” card" aria-haspopup="dialog" data-card-index="0">
+                  <span class="card-layer card-back">
+                    <img src="assets/img/theme-inner-back.webp" alt="" width="1600" height="1106" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                  <span class="card-layer card-front">
+                    <img src="assets/img/theme-inner-front.webp" alt="A woman with long golden hair opens her arms in a green field" width="1600" height="1135" loading="eager" decoding="async" draggable="false">
+                  </span>
+                </button>
+              </article>
+
+              <article class="theme" data-theme="little" data-title="Little but not little" data-front-ratio="0.98136" data-back-ratio="1" data-offset-x="0.183" data-offset-y="0.076" data-back-scale="1.045">
+                <h2 class="theme-title">Little but not little</h2>
+                <button class="card-stack" type="button" aria-label="Open the “Little but not little” card" aria-haspopup="dialog" data-card-index="1">
+                  <span class="card-layer card-back">
+                    <img src="assets/img/theme-little-back.webp" alt="" width="1600" height="1600" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                  <span class="card-layer card-front">
+                    <img src="assets/img/theme-little-front.webp" alt="A small child bathed in soft rays of light" width="1569" height="1600" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                </button>
+              </article>
+
+              <article class="theme" data-theme="wishes" data-title="Wishes" data-front-ratio="1.43165" data-back-ratio="1.39456" data-offset-x="0.149" data-offset-y="0.077" data-back-scale="0.97">
+                <h2 class="theme-title">Wishes</h2>
+                <button class="card-stack" type="button" aria-label="Open the “Wishes” card" aria-haspopup="dialog" data-card-index="2">
+                  <span class="card-layer card-back">
+                    <img src="assets/img/theme-wishes-back.webp" alt="" width="1600" height="1147" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                  <span class="card-layer card-front">
+                    <img src="assets/img/theme-wishes-front.webp" alt="A resting figure curled in golden hair with the words “Don’t overthink”" width="1600" height="1118" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                </button>
+              </article>
+
+              <article class="theme" data-theme="nurture" data-title="Nurture yourself" data-front-ratio="1" data-back-ratio="1" data-offset-x="0.197" data-offset-y="0.089" data-back-scale="1.04">
+                <h2 class="theme-title">Nurture yourself</h2>
+                <button class="card-stack" type="button" aria-label="Open the “Nurture yourself” card" aria-haspopup="dialog" data-card-index="3">
+                  <span class="card-layer card-back">
+                    <img src="assets/img/theme-nurture-back.webp" alt="" width="1400" height="1400" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                  <span class="card-layer card-front">
+                    <img src="assets/img/theme-nurture-front.webp" alt="Gentle footsteps walking across pale blue rippling water" width="1600" height="1600" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                </button>
+              </article>
+
+              <article class="theme" data-theme="christmas" data-title="Christmas &amp; New Year" data-front-ratio="1.44786" data-back-ratio="1.53985" data-offset-x="0.089" data-offset-y="0.082" data-back-scale="1.016">
+                <h2 class="theme-title">Christmas &amp; New Year</h2>
+                <button class="card-stack" type="button" aria-label="Open the “Christmas &amp; New Year” card" aria-haspopup="dialog" data-card-index="4">
+                  <span class="card-layer card-back">
+                    <img src="assets/img/theme-christmas-back.webp" alt="" width="1600" height="1039" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                  <span class="card-layer card-front">
+                    <img src="assets/img/theme-christmas-front.webp" alt="A cosy house with glowing windows beneath a bright moon, with the words “Merry Christmas and a Happy New Year”" width="1600" height="1105" loading="lazy" decoding="async" draggable="false">
+                  </span>
+                </button>
+              </article>
+
+            </div>
+          </section>
+        </div>
+
+        <!-- Row two: bio, collaboration, contact -->
+        <div class="row row-two" id="rowTwo">
+
+          <section class="panel bio-panel" id="about" data-header-theme="light" aria-labelledby="aboutTitle">
+            <div class="bio-inner">
+              <img class="bio-photo" src="assets/img/bio-photo.webp" alt="Portrait of Anna’nya smiling in a cream jacket with a green jumper, outdoors in a meadow." width="600" height="900" loading="lazy" decoding="async">
+              <div class="bio-copy">
+                <h2 class="bio-greeting" id="aboutTitle">Hi there!</h2>
+                <p>And welcome to a little world of mine.</p>
+                <p>Few words about me:</p>
+                <p>I believe I’m an <span class="em-display">artist</span>, as everyone else around! A disciple of Shri Mataji Nirmala Devi, a <span class="em-medium">sahaja yogini</span>, a wife and a mother of a little joy-boy, who is my little innocent inspiration to be more and more of my true self, to be in the present and have fun with my little inner artist.</p>
+                <p>So here I am, sharing it with you and creating more.</p>
+                <p>One of the ways to share my art: I found cards are a loving way to give something to myself or another, with a message of love.</p>
+                <p>Hope you will find something here for yourself.</p>
+                <p>My warm greetings,<br>Anna’nya</p>
+              </div>
+            </div>
+            <img class="bio-art" src="assets/img/hero-illustration.webp" alt="" aria-hidden="true" width="2600" height="1412" loading="lazy" decoding="async">
+          </section>
+
+          <section class="panel collab-panel" id="collaboration" data-header-theme="light" aria-labelledby="collabTitle">
+            <h2 class="collab-heading" id="collabTitle">Collaboration Q&amp;A</h2>
+
+            <!-- Placeholder Q&A: replace the answers under each <summary> with real text. -->
+            <div class="collab-qa">
+              <div class="qa-group">
+                <h3>Workflow &amp; Communication</h3>
+                <details class="qa-item">
+                  <summary>How does a collaboration usually begin?</summary>
+                  <p>Placeholder answer — describe how you like to start a project, what you need from a client, and how you set expectations together.</p>
+                </details>
+                <details class="qa-item">
+                  <summary>How will we stay in touch?</summary>
+                  <p>Placeholder answer — add your preferred channels, typical response times, and how you share progress along the way.</p>
+                </details>
+              </div>
+              <div class="qa-group">
+                <h3>Creative Direction &amp; Scope</h3>
+                <details class="qa-item">
+                  <summary>What does the creative process look like?</summary>
+                  <p>Placeholder answer — walk through your process from first sketch and moodboards to the final illustration.</p>
+                </details>
+                <details class="qa-item">
+                  <summary>What is included in a project?</summary>
+                  <p>Placeholder answer — outline what a typical commission includes, timelines, revisions, and how the finished artwork is delivered.</p>
+                </details>
+              </div>
+            </div>
+
+            <figure class="collab-art">
+              <img src="assets/img/collab-friendship.webp" alt="Illustration of a small figure sitting in tall grass under mountains, with a warm beam of sunlight falling from the clouds." width="1600" height="1600" loading="lazy" decoding="async">
+            </figure>
+          </section>
+
+          <section class="panel contact-panel" id="contact" data-header-theme="dark" aria-labelledby="contactTitle">
+            <h2 class="contact-heading" id="contactTitle">Contact</h2>
+            <div class="contact-body">
+              <img class="contact-mark" src="assets/img/logo-icon.webp" alt="" aria-hidden="true" width="87" height="61">
+              <p class="contact-lead">For collaborations, commissions, or simply to say hello —</p>
+              <!-- Placeholder contact detail: replace with the real email address. -->
+              <a class="contact-email" href="mailto:hello@annanya-art.com">hello@annanya-art.com</a>
+              <p class="contact-note">I’d love to hear from you.</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Theme card modal -->
+  <div class="card-modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close card">
+      <span aria-hidden="true">×</span>
+    </button>
+    <button class="modal-nav modal-prev" id="modalPrev" type="button" aria-label="Previous card">
+      <span aria-hidden="true">←</span>
+    </button>
+    <button class="modal-nav modal-next" id="modalNext" type="button" aria-label="Next card">
+      <span aria-hidden="true">→</span>
+    </button>
+    <div class="modal-stack" id="modalStack" data-theme="inner">
+      <div class="modal-card modal-back">
+        <img id="modalBackImg" src="" alt="" draggable="false">
+      </div>
+      <div class="modal-card modal-front">
+        <img id="modalFrontImg" src="" alt="" draggable="false">
+      </div>
+    </div>
+    <p class="modal-title" id="modalTitle"></p>
+  </div>
+
+  <noscript>
+    <style>.site-header{position:absolute}.card-stack{cursor:default}</style>
+  </noscript>
+
+  <script src="assets/js/vendor/gsap.min.js" defer></script>
+  <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
