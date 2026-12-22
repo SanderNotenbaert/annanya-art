@@ -12,10 +12,13 @@
   var docEl = document.documentElement;
   var hasGsap = !!(window.gsap && window.ScrollTrigger);
   var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var pinQuery = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+  /* Pinned journey runs on desktop and on phone/tablet screens that are tall
+     enough; very short screens (e.g. landscape phones) keep the vertical flow. */
+  var pinQuery = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 600px)');
 
   if (hasGsap) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   /* ------------------------------------------------------------------------
@@ -194,6 +197,7 @@
     vh: 0
   };
   var scrollTween = null;
+  var journeyProgress = 0;
 
   function killScrollTween() {
     if (scrollTween) {
@@ -610,7 +614,7 @@
     void themesPanel.offsetWidth;
 
     var vw = window.innerWidth;
-    var vh = window.innerHeight;
+    var vh = stage.clientHeight || window.innerHeight;
     var X1 = themesPanel.offsetWidth;
     rowTwo.style.left = X1 + 'px';
 
@@ -643,6 +647,9 @@
       animation: tl,
       anticipatePin: 1,
       invalidateOnRefresh: false,
+      onUpdate: function (self) {
+        journeyProgress = self.progress;
+      },
       onRefresh: function (self) {
         if (pin.st === self) {
           pin.total = total;
@@ -668,14 +675,16 @@
     st.refresh();
   }
 
-  function rebuildPin(preserveProgress) {
+  function rebuildPin(preserveProgress, progressOverride) {
     if (!hasGsap) return;
-    var prevProgress = pin.active && pin.st ? pin.st.progress : 0;
+    var progressSource = progressOverride != null ? progressOverride : journeyProgress;
+    var prevProgress = preserveProgress ? Math.min(1, Math.max(0, progressSource)) : 0;
     teardownPin();
     setupPin();
     if (preserveProgress && pin.st) {
       var max = pin.st.end - pin.st.start;
       window.scrollTo(0, pin.st.start + prevProgress * max);
+      journeyProgress = prevProgress;
     } else if (pin.st) {
       var hash = (location.hash || '').replace('#', '');
       if (NAV_NAMES.indexOf(hash) !== -1) goTo(hash, true);
@@ -727,12 +736,29 @@
   else if (pinQuery.addListener) pinQuery.addListener(onPinQueryChange);
 
   var resizeTimer = null;
+  var resizeProgress = null;
   window.addEventListener('resize', function () {
-    if (!pin.active) return;
+    if (!pin.active && !pinQuery.matches) return;
+    /* Snapshot progress synchronously: a viewport change can reset scrollY
+       before the debounced rebuild runs. */
+    if (pin.active && pin.st) {
+      var span = pin.st.end - pin.st.start;
+      if (span > 0) {
+        resizeProgress = Math.min(1, Math.max(0, (window.scrollY - pin.st.start) / span));
+      }
+    }
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(function () {
-      if (pinQuery.matches && hasGsap) rebuildPin(true);
-      else applyMode(false);
+      var saved = resizeProgress;
+      resizeProgress = null;
+      if (pinQuery.matches && hasGsap) {
+        var curVw = window.innerWidth;
+        var curVh = stage.clientHeight || window.innerHeight;
+        if (pin.active && pin.vw === curVw && pin.vh === curVh) return;
+        rebuildPin(pin.active, saved);
+      } else {
+        applyMode(false);
+      }
     }, 180);
   });
 

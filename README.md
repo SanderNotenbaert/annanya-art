@@ -7,11 +7,18 @@ JavaScript, ready for GitHub Pages.
 
 ## How it works
 
-- **Desktop (wide screens, motion allowed):** one normal vertical scroll drives
-  the whole journey with GSAP + ScrollTrigger. The stage is pinned and the
-  “camera” pans right through the hero and the five theme cards, down to the
-  bio, and right again to collaboration and contact. Horizontal trackpad/wheel
-  gestures advance the same journey.
+- **Desktop and phone screens (motion allowed, viewport height ≥ 600px):** one
+  normal vertical scroll drives the whole journey with GSAP + ScrollTrigger.
+  The stage is pinned and the “camera” pans right through the hero and the five
+  theme cards, down to the bio, and right again to collaboration and contact.
+  Horizontal trackpad/wheel gestures advance the same journey on desktop.
+  - On phones the same journey uses a compact layout: a touch-sized theme
+    strip, the bio arranged horizontally (photo left, bio text right, wave art
+    as a bottom-right accent), a stacked collaboration panel with a frosted
+    glass Q&A box, and a centred contact screen. On very narrow/short screens
+    the collaboration panel can scroll internally when Q&A answers are open.
+  - Portrait → landscape orientation changes switch cleanly between the pinned
+    journey and the vertical flow fallback.
 - **Theme cards:** hover (or keyboard focus) makes the stacked printed cards
   shift apart slightly. Clicking a card slides that illustration forward into a
   large modal (clicking the exposed back card puts it in front instead). The
@@ -27,9 +34,10 @@ JavaScript, ready for GitHub Pages.
   (themes → bio, bio → collaboration, collaboration → contact) so the
   horizontal and vertical pans flow through continuous gradients with no hard
   edges.
-- **Fallback:** phones/tablets, `prefers-reduced-motion: reduce`, and
-  no-JavaScript all get a clean vertical flow (theme cards become a horizontal
-  swipe/scroll row) instead of the pinned journey.
+- **Fallback:** short/landscape phones (viewport height < 600px),
+  `prefers-reduced-motion: reduce`, and no-JavaScript all get a clean vertical
+  flow (theme cards become a horizontal swipe/scroll row) instead of the
+  pinned journey. The landscape flow keeps the bio horizontal.
 - **Assets:** all illustrations are local WebP files exported from the Figma
   file. Fonts (Baloo 2 & Baloo Bhai 2) and GSAP/ScrollTrigger are self-hosted
   in `assets/`.
