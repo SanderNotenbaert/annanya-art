@@ -235,16 +235,18 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   background: var(--navy);
   isolation: isolate;
 }
-.hero-waves {
+.hero-waves,
+.themes-waves {
   position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
   pointer-events: none;
 }
-.hero-waves path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hero-waves path,
+.themes-waves path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 .hero-art {
   position: absolute;
@@ -452,6 +454,8 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
   background: linear-gradient(180deg, #19172c 0%, #201c3a 44%, #2c2850 78%, #373360 100%);
 }
 .themes-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: clamp(24px, 3.6vw, 48px);
@@ -1290,5 +1294,6 @@ html.menu-open .menu-nav a:focus-visible { color: var(--gold); transform: transl
 
 @media (max-width: 640px) {
   .scroll-hint { display: none; }
-  .hero-waves { opacity: .72; }
+  .hero-waves,
+  .themes-waves { opacity: .75; }
 }

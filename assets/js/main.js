@@ -940,72 +940,132 @@
   }, { passive: true });
 
   /* ------------------------------------------------------------------------
-     Hero ambience — faint hand-drawn waves drifting left behind the artwork
-     (\u201csame direction as the hair\u201d; the hair sway itself is CSS)
+     Hero & themes ambience — sparse, short hand-drawn wave strokes drifting
+     left across the full journey (hero + theme strip). The hair sway is CSS.
      ------------------------------------------------------------------------ */
   function initHeroWaves() {
-    var svg = document.getElementById('heroWaves');
-    var panel = document.getElementById('home');
-    if (!svg || !panel) return;
+    var heroSvg = document.getElementById('heroWaves');
+    var themesSvg = document.getElementById('themesWaves');
+    var heroPanel = document.getElementById('home');
+    var themesPanelEl = document.getElementById('themes');
+    if (!heroSvg || !heroPanel) return;
     var NS = 'http://www.w3.org/2000/svg';
-    var defs = [
-      { y: 522, amp: 15, len: 420, phase: 0.4, speed: 0.36, tilt: -0.018, stroke: '#cfcde0', width: 1.5, opacity: 0.10 },
-      { y: 606, amp: 12, len: 360, phase: 2.1, speed: 0.44, tilt: 0.020, stroke: '#ffffff', width: 1.2, opacity: 0.065 },
-      { y: 692, amp: 18, len: 480, phase: 4.2, speed: 0.30, tilt: -0.012, stroke: '#cfcde0', width: 1.6, opacity: 0.085 },
-      { y: 780, amp: 13, len: 380, phase: 1.3, speed: 0.40, tilt: 0.015, stroke: '#f0d98c', width: 1.4, opacity: 0.065 },
-      { y: 868, amp: 16, len: 460, phase: 5.1, speed: 0.33, tilt: -0.020, stroke: '#cfcde0', width: 1.5, opacity: 0.075 }
+
+    var heroStrokes = [
+      { x0: 64,  y: 128, span: 220, waves: 1.35, amp: 10, speed: 0.21, phase: 1.2, tilt: -0.012, stroke: '#cfcde0', opacity: 0.055, width: 1.15 },
+      { x0: 710, y: 150, span: 210, waves: 1.30, amp: 10, speed: 0.19, phase: 3.1, tilt: 0.018,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
+      { x0: 42,  y: 505, span: 250, waves: 1.50, amp: 11, speed: 0.23, phase: 0.4, tilt: -0.015, stroke: '#cfcde0', opacity: 0.062, width: 1.25 },
+      { x0: 300, y: 612, span: 210, waves: 1.35, amp: 10, speed: 0.20, phase: 2.2, tilt: 0.020,  stroke: '#ffffff', opacity: 0.048, width: 1.05 },
+      { x0: 52,  y: 725, span: 230, waves: 1.50, amp: 12, speed: 0.22, phase: 4.0, tilt: 0.015,  stroke: '#f0d98c', opacity: 0.052, width: 1.10 }
     ];
 
-    function makePath(def, isEcho) {
+    function makePath(svg, stroke, isEcho) {
       var path = document.createElementNS(NS, 'path');
-      path.setAttribute('stroke', def.stroke);
-      path.setAttribute('stroke-width', isEcho ? (def.width * 0.8).toFixed(2) : def.width);
-      path.setAttribute('stroke-linecap', 'round');
-      path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('stroke', stroke.stroke);
+      path.setAttribute('stroke-width', isEcho ? (stroke.width * 0.8).toFixed(2) : stroke.width);
       path.setAttribute('vector-effect', 'non-scaling-stroke');
-      path.setAttribute('opacity', isEcho ? (def.opacity * 0.55).toFixed(3) : def.opacity);
+      path.setAttribute('opacity', isEcho ? (stroke.opacity * 0.5).toFixed(3) : stroke.opacity);
       svg.appendChild(path);
       return path;
     }
 
-    var waves = defs.map(function (def) {
-      return { def: def, main: makePath(def, false), echo: makePath(def, true) };
-    });
+    function mountScene(svg, strokes) {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      return strokes.map(function (stroke) {
+        return { stroke: stroke, main: makePath(svg, stroke, false), echo: makePath(svg, stroke, true) };
+      });
+    }
 
-    function buildPath(def, phase, dy, ampScale) {
+    function buildStrokePath(stroke, t, isEcho) {
+      var phase = stroke.phase + (isEcho ? 0.32 : 0) + t * stroke.speed;
+      var amp = stroke.amp * (isEcho ? 0.9 : 1);
+      var baseY = stroke.y + (isEcho ? 3.4 : 0);
+      var wavelength = stroke.span / stroke.waves;
+      var steps = Math.max(8, Math.round(stroke.span / 28));
       var pts = [];
-      for (var x = -80; x <= 1080; x += 80) {
-        var angle = (x / def.len) * Math.PI * 2 + phase;
-        var wobble =
-          Math.sin(angle) * def.amp +
-          Math.sin(angle * 2.13 + def.phase * 1.7) * def.amp * 0.22;
-        var y = def.y + (x - 500) * def.tilt + dy + wobble * ampScale;
+      for (var i = 0; i <= steps; i++) {
+        var x = stroke.x0 + (stroke.span * i) / steps;
+        var ang = ((x - stroke.x0) / wavelength) * Math.PI * 2 + phase;
+        var y = baseY + (x - stroke.x0 - stroke.span / 2) * stroke.tilt +
+          Math.sin(ang) * amp + Math.sin(ang * 2.1 + stroke.phase) * amp * 0.18;
         pts.push([x, y]);
       }
       var d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-      for (var i = 1; i < pts.length - 1; i++) {
-        var mx = (pts[i][0] + pts[i + 1][0]) / 2;
-        var my = (pts[i][1] + pts[i + 1][1]) / 2;
-        d += ' Q ' + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+      for (var j = 1; j < pts.length - 1; j++) {
+        var mx = (pts[j][0] + pts[j + 1][0]) / 2;
+        var my = (pts[j][1] + pts[j + 1][1]) / 2;
+        d += ' Q ' + pts[j][0].toFixed(1) + ' ' + pts[j][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
       }
       var last = pts[pts.length - 1];
       d += ' L ' + last[0].toFixed(1) + ' ' + last[1].toFixed(1);
       return d;
     }
 
+    var heroItems = mountScene(heroSvg, heroStrokes);
+    var themeItems = [];
+    var themeViewWidth = 1000;
+
+    /* Short strokes spread over the entire theme strip; the strip is wider than
+       the viewport in pin mode, so its viewBox grows with the actual strip. */
+    function buildThemeScene() {
+      if (!themesSvg || !themesPanelEl) return;
+      var vw = window.innerWidth || 1;
+      themeViewWidth = Math.max(1000, 1000 * (themesPanelEl.clientWidth / vw));
+      themesSvg.setAttribute('viewBox', '0 0 ' + Math.round(themeViewWidth) + ' 1000');
+      var count = Math.max(2, Math.min(11, Math.round(themeViewWidth / 450)));
+      var spacing = themeViewWidth / count;
+      var palette = ['#cfcde0', '#ffffff', '#cfcde0', '#cfcde0', '#f0d98c', '#cfcde0', '#ffffff', '#cfcde0', '#cfcde0', '#f0d98c', '#cfcde0'];
+      /* Alternate strokes between the free band below the cards and the free
+         band above them, so the waves appear over the full height too. */
+      var ys = [860, 130, 910, 145, 820, 115, 895, 155, 840, 125, 925];
+      var spans = [230, 190, 260, 205, 240, 195, 270, 215, 185, 250, 200];
+      var amps = [12, 10, 14, 11, 13, 10, 12, 11, 14, 11, 12];
+      var opacities = [0.060, 0.050, 0.065, 0.046, 0.056, 0.068, 0.050, 0.060, 0.052, 0.064, 0.048];
+      var widths = [1.2, 1.05, 1.3, 1.0, 1.1, 1.3, 1.05, 1.2, 1.1, 1.25, 1.05];
+      var strokes = [];
+      for (var i = 0; i < count; i++) {
+        var span = Math.min(spans[i % spans.length], spacing - 54);
+        if (span < 90) span = 90;
+        var centre = (i + 0.5) * spacing + Math.sin(i * 2.3 + 0.8) * spacing * 0.08;
+        var x0 = centre - span / 2;
+        if (x0 < 20) x0 = 20;
+        if (x0 + span > themeViewWidth - 20) x0 = themeViewWidth - 20 - span;
+        strokes.push({
+          x0: x0,
+          y: ys[i % ys.length],
+          span: span,
+          waves: 1.25 + (i % 3) * 0.16,
+          amp: amps[i % amps.length],
+          speed: 0.19 + (i % 3) * 0.025,
+          phase: 0.6 + i * 1.7,
+          tilt: (i % 2 === 0 ? -1 : 1) * (0.012 + (i % 3) * 0.004),
+          stroke: palette[i % palette.length],
+          opacity: opacities[i % opacities.length],
+          width: widths[i % widths.length]
+        });
+      }
+      themeItems = mountScene(themesSvg, strokes);
+    }
+
+    buildThemeScene();
+
     function draw(t) {
-      for (var i = 0; i < waves.length; i++) {
-        var w = waves[i];
-        var base = w.def.phase + t * w.def.speed;
-        w.main.setAttribute('d', buildPath(w.def, base, 0, 1));
-        w.echo.setAttribute('d', buildPath(w.def, base + 0.33, 4.5, 0.9));
+      var i;
+      for (i = 0; i < heroItems.length; i++) {
+        heroItems[i].main.setAttribute('d', buildStrokePath(heroItems[i].stroke, t, false));
+        heroItems[i].echo.setAttribute('d', buildStrokePath(heroItems[i].stroke, t, true));
+      }
+      for (i = 0; i < themeItems.length; i++) {
+        themeItems[i].main.setAttribute('d', buildStrokePath(themeItems[i].stroke, t, false));
+        themeItems[i].echo.setAttribute('d', buildStrokePath(themeItems[i].stroke, t, true));
       }
     }
 
     draw(0);
 
     var reduceNow = reduceQuery.matches;
-    var visible = true;
+    var heroVisible = true;
+    var themesVisible = true;
     var running = false;
     var rafId = null;
     var startedAt = null;
@@ -1017,8 +1077,11 @@
       draw(elapsed + (now - startedAt) / 1000);
       rafId = window.requestAnimationFrame(frame);
     }
+    function shouldRun() {
+      return !reduceNow && !document.hidden && (heroVisible || themesVisible);
+    }
     function start() {
-      if (running || reduceNow || !visible || document.hidden) return;
+      if (running || !shouldRun()) return;
       running = true;
       startedAt = null;
       rafId = window.requestAnimationFrame(frame);
@@ -1033,20 +1096,24 @@
         startedAt = null;
       }
     }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible) start();
-        else stop();
-      }, { threshold: 0.01 }).observe(panel);
+    function refresh() {
+      if (shouldRun()) start();
+      else stop();
     }
 
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop();
-      else start();
-    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.target === heroPanel) heroVisible = entry.isIntersecting;
+          else if (entry.target === themesPanelEl) themesVisible = entry.isIntersecting;
+        });
+        refresh();
+      }, { threshold: 0.01 });
+      io.observe(heroPanel);
+      if (themesPanelEl) io.observe(themesPanelEl);
+    }
 
+    document.addEventListener('visibilitychange', refresh);
     if (reduceQuery.addEventListener) {
       reduceQuery.addEventListener('change', function () {
         reduceNow = reduceQuery.matches;
@@ -1055,10 +1122,20 @@
           elapsed = 0;
           draw(0);
         } else {
-          start();
+          refresh();
         }
       });
     }
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        buildThemeScene();
+        draw(elapsed + (running && startedAt != null ? (window.performance.now() - startedAt) / 1000 : 0));
+        refresh();
+      }, 180);
+    });
 
     start();
   }

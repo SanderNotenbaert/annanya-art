@@ -48,11 +48,12 @@ JavaScript, ready for GitHub Pages.
   file. Fonts (Baloo 2 & Baloo Bhai 2) and GSAP/ScrollTrigger are self-hosted
   in `assets/`.
 
-- **Hero ambience:** the hamburger icon, wordmark and welcome lettering
-  twinkle very gently; the hair of the hero illustration sways from a pivot at
-  the face so the long hair moves while the face stays still; and faint
-  hand-drawn waves drift leftwards behind the artwork (paused when the hero is
-  off-screen). Reduced-motion users get the static illustration and waves.
+- **Hero & themes ambience:** the hamburger icon, wordmark and welcome
+  lettering twinkle very gently; the hair of the hero illustration sways from a
+  pivot at the face so the long hair moves while the face stays still; and
+  sparse, short, faint hand-drawn wave strokes drift leftwards behind the
+  hero and across the whole theme strip (paused when both are off-screen).
+  Reduced-motion users get the static illustration and waves.
 
 ## Structure
 
