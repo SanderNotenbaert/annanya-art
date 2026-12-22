@@ -14,9 +14,10 @@ JavaScript, ready for GitHub Pages.
   Horizontal trackpad/wheel gestures advance the same journey on desktop.
   - On phones the same journey uses a compact layout: a touch-sized theme
     strip, the bio arranged horizontally (photo left, bio text right, wave art
-    as a bottom-right accent), a stacked collaboration panel with a frosted
-    glass Q&A box, and a centred contact screen. On very narrow/short screens
-    the collaboration panel can scroll internally when Q&A answers are open.
+    as a bottom-right accent), a stacked collaboration panel where the Q&A
+    text sits directly on the gradient, and a centred contact screen. On very
+    narrow/short screens the collaboration panel can scroll internally when
+    Q&A answers are open.
   - Portrait → landscape orientation changes switch cleanly between the pinned
     journey and the vertical flow fallback.
 - **Theme cards:** hover (or keyboard focus) makes the stacked printed cards
