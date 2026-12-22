@@ -42,11 +42,12 @@
       btn: el.querySelector('.card-stack'),
       theme: el.dataset.theme,
       title: el.dataset.title,
-      front: frontImg.getAttribute('src'),
-      back: backImg.getAttribute('src'),
-      alt: frontImg.getAttribute('alt') || el.dataset.title,
-      frontRatio: parseFloat(el.dataset.frontRatio),
-      backRatio: parseFloat(el.dataset.backRatio),
+      /* Two stacked illustrations per theme: front layer first, back second. */
+      illustrations: [
+        { src: frontImg.getAttribute('src'), alt: frontImg.getAttribute('alt') || el.dataset.title },
+        { src: backImg.getAttribute('src'), alt: backImg.getAttribute('alt') || (el.dataset.title + ' illustration') }
+      ],
+      ratios: [parseFloat(el.dataset.frontRatio), parseFloat(el.dataset.backRatio)],
       offsetX: parseFloat(el.dataset.offsetX),
       offsetY: parseFloat(el.dataset.offsetY),
       backScale: parseFloat(el.dataset.backScale)
@@ -59,6 +60,7 @@
   var modalFrontImg = document.getElementById('modalFrontImg');
   var modalBackImg = document.getElementById('modalBackImg');
   var modalTitle = document.getElementById('modalTitle');
+  var modalDots = document.getElementById('modalDots');
   var modalClose = document.getElementById('modalClose');
   var modalPrev = document.getElementById('modalPrev');
   var modalNext = document.getElementById('modalNext');
@@ -73,10 +75,6 @@
 
   function updateHeaderTheme() {
     if (!header || !contactPanel) return;
-    if (menuOpen) {
-      header.classList.remove('is-dark');
-      return;
-    }
     var rect = contactPanel.getBoundingClientRect();
     var hx = window.innerWidth < 600 ? 52 : 88;
     var hy = 34;
@@ -112,7 +110,7 @@
     menuToggle.setAttribute('aria-label', 'Close menu');
     updateHeaderTheme();
     window.setTimeout(function () {
-      var first = menuOverlay.querySelector('a, button');
+      var first = menuOverlay.querySelector('.menu-nav a');
       if (first && menuOpen) first.focus({ preventScroll: true });
     }, 70);
   }
@@ -267,7 +265,7 @@
     if (wasMenuOpen) {
       window.setTimeout(function () {
         goTo(name);
-      }, 260);
+      }, 140);
     } else {
       goTo(name);
     }
@@ -278,10 +276,10 @@
   });
 
   /* ------------------------------------------------------------------------
-     Modal
+     Modal — shows the clicked theme and browses its illustrations
      ------------------------------------------------------------------------ */
   var modalIndex = 0;
-  var modalAnimating = false;
+  var modalIllo = 0;
   var modalTrigger = null;
   var lastModalFocus = null;
   var modalUI = null;
@@ -294,33 +292,75 @@
     return {
       open: reduced ? 0.01 : 0.68,
       close: reduced ? 0.01 : 0.56,
-      switch: reduced ? 0.01 : 0.36,
+      switch: reduced ? 0.01 : 0.34,
       ui: reduced ? 0.01 : 0.35
     };
   }
 
-  function setModalTheme(index) {
+  function layerFor(btn, illoIndex) {
+    return btn.querySelector(illoIndex === 1 ? '.card-back' : '.card-front');
+  }
+
+  function measureLayer(btn, illoIndex) {
+    var el = layerFor(btn, illoIndex) || btn.querySelector('.card-front');
+    var rect = el.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var w = el.offsetWidth || rect.width;
+    var h = el.offsetHeight || rect.height;
+    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+  }
+
+  function renderDots(total) {
+    if (!modalDots) return;
+    modalDots.innerHTML = '';
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'modal-dot' + (i === modalIllo ? ' is-active' : '');
+      modalDots.appendChild(dot);
+    }
+    var single = total < 2;
+    if (modalPrev) modalPrev.hidden = single;
+    if (modalNext) modalNext.hidden = single;
+  }
+
+  function setModalTheme(index, illoIndex) {
     var t = themes[index];
+    var total = t.illustrations.length;
     modalIndex = index;
+    modalIllo = ((illoIndex % total) + total) % total;
     modalStack.dataset.theme = t.theme;
-    modalFrontImg.src = t.front;
-    modalFrontImg.alt = t.alt;
-    modalBackImg.src = t.back;
+
+    /* The selected illustration is in front; the next one peeks out behind. */
+    var active = t.illustrations[modalIllo];
+    var behindIndex = total > 1 ? (modalIllo + 1) % total : modalIllo;
+    var behind = t.illustrations[behindIndex];
+    var activeRatio = t.ratios[modalIllo] || t.ratios[0];
+    var behindRatio = t.ratios[behindIndex] || t.ratios[0];
+
+    modalFrontImg.src = active.src;
+    modalFrontImg.alt = active.alt;
+    modalBackImg.src = behind.src;
     modalBackImg.alt = '';
     modalTitle.textContent = t.title;
+
+    modalStack.style.setProperty('--back-ratio', behindRatio);
+    modalStack.style.setProperty('--offset-x', t.offsetX * 100);
+    modalStack.style.setProperty('--offset-y', t.offsetY * 100);
+    modalStack.style.setProperty('--back-scale', t.backScale);
+
+    renderDots(total);
 
     var vw = window.innerWidth;
     var vh = window.innerHeight;
 
     function dimsFor(W) {
-      var H = W / t.frontRatio;
+      var H = W / activeRatio;
       var backW = W * t.backScale;
-      var backH = backW / t.backRatio;
+      var backH = backW / behindRatio;
       var topOver = H * t.offsetY;
       var bottomExtent = Math.max(H, backH - topOver);
-      var visH = topOver + bottomExtent;
-      var visW = Math.max(W, t.offsetX * W + backW);
-      return { W: W, H: H, topOver: topOver, visW: visW, visH: visH };
+      return { W: W, H: H, topOver: topOver, visW: Math.max(W, t.offsetX * W + backW), visH: topOver + bottomExtent };
     }
 
     var maxW = vw * (vw < 640 ? 0.72 : 0.84);
@@ -340,59 +380,46 @@
     modalStack._target = { left: left, top: top, width: d.W, height: d.H };
   }
 
-  function measureCardFront(btn) {
-    var frontEl = btn.querySelector('.card-front');
-    var rect = frontEl.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-    var w = frontEl.offsetWidth || rect.width;
-    var h = frontEl.offsetHeight || rect.height;
-    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
-  }
-
-  function openModal(index, trigger) {
+  function openModal(index, illoIndex, trigger) {
     if (modalOpen) return;
     modalOpen = true;
     modalTrigger = trigger || themes[index].btn;
     lastModalFocus = document.activeElement;
 
-    setModalTheme(index);
+    setModalTheme(index, illoIndex);
     modal.hidden = false;
     docEl.classList.add('no-scroll');
 
     var d = modalDurations();
     var target = modalStack._target;
-    var src = measureCardFront(modalTrigger);
+    var src = measureLayer(modalTrigger, modalIllo);
     var scale = src.width / target.width;
     var dx = src.left - target.left;
     var dy = src.top - target.top;
 
-    gsap.set(modalStack, {
-      x: dx,
-      y: dy,
-      scale: scale,
-      transformOrigin: '0 0',
-      force3D: true
-    });
+    gsap.set(modalStack, { x: dx, y: dy, scale: scale, transformOrigin: '0 0', force3D: true });
     gsap.set(modalUI, { opacity: 0 });
+    gsap.set(modalDots, { opacity: 0 });
     gsap.set(modalBackdrop, { opacity: 0 });
 
-    modalAnimating = true;
     gsap.to(modalStack, {
       x: 0,
       y: 0,
       scale: 1,
       duration: d.open,
-      ease: 'power3.inOut',
-      onComplete: function () {
-        modalAnimating = false;
-      }
+      ease: 'power3.inOut'
     });
     gsap.to(modalBackdrop, { opacity: 1, duration: Math.max(0.01, d.open * 0.7), ease: 'power1.out' });
     gsap.to(modalUI, {
       opacity: 1,
       duration: d.ui,
       delay: Math.max(0, d.open * 0.5),
+      ease: 'power1.out'
+    });
+    gsap.to(modalDots, {
+      opacity: 1,
+      duration: d.ui,
+      delay: Math.max(0, d.open * 0.55),
       ease: 'power1.out'
     });
 
@@ -405,12 +432,12 @@
   }
 
   function finishClose() {
-    modalAnimating = false;
     modalOpen = false;
     modal.hidden = true;
     modalTrigger = null;
     gsap.set(modalStack, { clearProps: 'transform,opacity' });
     gsap.set(modalUI, { clearProps: 'opacity,transform' });
+    gsap.set(modalDots, { clearProps: 'opacity' });
     gsap.set(modalBackdrop, { clearProps: 'opacity' });
     if (!menuOpen) docEl.classList.remove('no-scroll');
     if (lastModalFocus && lastModalFocus.focus) {
@@ -421,20 +448,20 @@
   function closeModal() {
     if (!modalOpen) return;
     if (hasGsap) {
-      gsap.killTweensOf([modalStack, modalUI, modalBackdrop]);
+      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots]);
     }
     var d = modalDurations();
     var target = modalStack._target;
-    var src = measureCardFront(modalTrigger || themes[modalIndex].btn);
+    var src = measureLayer(modalTrigger || themes[modalIndex].btn, modalIllo);
     var offscreen =
       src.left > window.innerWidth ||
       src.top > window.innerHeight ||
       src.left + src.width < 0 ||
       src.top + src.height < 0;
 
-    modalAnimating = true;
     var tlClose = gsap.timeline({ onComplete: finishClose });
     tlClose.to(modalUI, { opacity: 0, duration: Math.max(0.01, d.close * 0.3) }, 0);
+    tlClose.to(modalDots, { opacity: 0, duration: Math.max(0.01, d.close * 0.3) }, 0);
     tlClose.to(modalBackdrop, { opacity: 0, duration: Math.max(0.01, d.close * 0.8) }, 0);
     if (!offscreen) {
       tlClose.to(
@@ -453,17 +480,21 @@
     }
   }
 
-  function switchModal(dir) {
+  function switchIllustration(dir) {
     if (!modalOpen) return;
+    var t = themes[modalIndex];
+    var total = t.illustrations.length;
+    if (total < 2) return;
     if (hasGsap) {
-      gsap.killTweensOf([modalStack, modalUI, modalTitle]);
+      gsap.killTweensOf([modalStack, modalUI, modalBackdrop, modalDots]);
     }
-    var idx = (modalIndex + dir + themes.length) % themes.length;
-    modalTrigger = themes[idx].btn;
-    setModalTheme(idx);
+    var next = (modalIllo + dir + total) % total;
+    setModalTheme(modalIndex, next);
 
     var d = modalDurations();
-    modalAnimating = true;
+    gsap.set(modalUI, { opacity: 1 });
+    gsap.set(modalBackdrop, { opacity: 1 });
+    gsap.set(modalDots, { opacity: 1 });
     gsap.fromTo(
       modalStack,
       { scale: 0.94, opacity: 0, transformOrigin: '0 0' },
@@ -472,18 +503,15 @@
         opacity: 1,
         transformOrigin: '0 0',
         duration: d.switch,
-        ease: 'power2.out',
-        onComplete: function () {
-          modalAnimating = false;
-        }
+        ease: 'power2.out'
       }
     );
-    gsap.fromTo(modalTitle, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: d.switch, ease: 'power2.out' });
   }
 
   themes.forEach(function (t, i) {
-    t.btn.addEventListener('click', function () {
-      openModal(i, t.btn);
+    t.btn.addEventListener('click', function (e) {
+      var layer = e.target && e.target.closest ? e.target.closest('.card-back') : null;
+      openModal(i, layer ? 1 : 0, t.btn);
     });
   });
 
@@ -492,12 +520,12 @@
   }
   if (modalPrev) {
     modalPrev.addEventListener('click', function () {
-      switchModal(-1);
+      switchIllustration(-1);
     });
   }
   if (modalNext) {
     modalNext.addEventListener('click', function () {
-      switchModal(1);
+      switchIllustration(1);
     });
   }
   Array.prototype.forEach.call(modal.querySelectorAll('[data-modal-close]'), function (el) {
@@ -520,10 +548,10 @@
         closeModal();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        if (!e.repeat) switchModal(-1);
+        if (!e.repeat) switchIllustration(-1);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        if (!e.repeat) switchModal(1);
+        if (!e.repeat) switchIllustration(1);
       } else if (e.key === 'Tab') {
         trapFocus(e, modal);
       } else if (

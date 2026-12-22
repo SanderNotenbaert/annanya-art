@@ -13,14 +13,20 @@ JavaScript, ready for GitHub Pages.
   bio, and right again to collaboration and contact. Horizontal trackpad/wheel
   gestures advance the same journey.
 - **Theme cards:** hover (or keyboard focus) makes the stacked printed cards
-  shift apart slightly. Clicking a card slides it forward into a large modal —
-  flip-style animation, stacked back card, title, prev/next arrows, Esc and
-  backdrop to close, focus trapping, and scroll lock while open.
+  shift apart slightly. Clicking a card slides that illustration forward into a
+  large modal (clicking the exposed back card puts it in front instead). The
+  arrows or ←/→ keys cycle through the different illustrations of that theme,
+  with small dots showing the current one. Esc, the close button or the backdrop
+  closes it; focus is trapped and page scroll is locked while open.
 - **Header:** `Logo 4 1` (the wavy lines) is the menu button, next to the
   `Annanya` wordmark (top-left, as in the designs). The wordmark switches to
-  its dark version over the white Contact panel. The menu overlay jumps
-  directly to any section (`#home`, `#themes`, `#about`, `#collaboration`,
-  `#contact`).
+  its dark version over the white Contact panel. The menu is a compact popover
+  that jumps directly to any section (`#home`, `#themes`, `#about`,
+  `#collaboration`, `#contact`).
+- **Transitions:** section backgrounds are colour-matched at every seam
+  (themes → bio, bio → collaboration, collaboration → contact) so the
+  horizontal and vertical pans flow through continuous gradients with no hard
+  edges.
 - **Fallback:** phones/tablets, `prefers-reduced-motion: reduce`, and
   no-JavaScript all get a clean vertical flow (theme cards become a horizontal
   swipe/scroll row) instead of the pinned journey.

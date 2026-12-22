@@ -39,19 +39,23 @@
     </a>
   </header>
 
-  <!-- Full-screen menu overlay -->
+  <!-- Compact menu popover (the transparent overlay catches outside clicks) -->
   <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
-    <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
-      <span aria-hidden="true">×</span>
-    </button>
-    <nav class="menu-nav" aria-label="Sections">
-      <a href="#home" data-nav="home"><span class="menu-index">01</span> Welcome</a>
-      <a href="#themes" data-nav="themes"><span class="menu-index">02</span> Themes</a>
-      <a href="#about" data-nav="about"><span class="menu-index">03</span> About</a>
-      <a href="#collaboration" data-nav="collaboration"><span class="menu-index">04</span> Collaboration</a>
-      <a href="#contact" data-nav="contact"><span class="menu-index">05</span> Contact</a>
-    </nav>
-    <p class="menu-footnote">Illustration &amp; card art by Anna’nya</p>
+    <div class="menu-panel" role="dialog" aria-label="Menu">
+      <div class="menu-panel-head">
+        <span class="menu-panel-label">Menu</span>
+        <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <nav class="menu-nav" aria-label="Sections">
+        <a href="#home" data-nav="home"><span class="menu-index">01</span>Welcome</a>
+        <a href="#themes" data-nav="themes"><span class="menu-index">02</span>Themes</a>
+        <a href="#about" data-nav="about"><span class="menu-index">03</span>About</a>
+        <a href="#collaboration" data-nav="collaboration"><span class="menu-index">04</span>Collaboration</a>
+        <a href="#contact" data-nav="contact"><span class="menu-index">05</span>Contact</a>
+      </nav>
+    </div>
   </div>
 
   <main class="journey" id="journey">
@@ -74,7 +78,7 @@
                 <h2 class="theme-title">Inner connection</h2>
                 <button class="card-stack" type="button" aria-label="Open the “Inner connection” card" aria-haspopup="dialog" data-card-index="0">
                   <span class="card-layer card-back">
-                    <img src="assets/img/theme-inner-back.webp" alt="" width="1600" height="1106" loading="lazy" decoding="async" draggable="false">
+                    <img src="assets/img/theme-inner-back.webp" alt="A woman in a pink dress resting on blue waves beneath a pale sky" width="1600" height="1106" loading="lazy" decoding="async" draggable="false">
                   </span>
                   <span class="card-layer card-front">
                     <img src="assets/img/theme-inner-front.webp" alt="A woman with long golden hair opens her arms in a green field" width="1600" height="1135" loading="eager" decoding="async" draggable="false">
@@ -86,7 +90,7 @@
                 <h2 class="theme-title">Little but not little</h2>
                 <button class="card-stack" type="button" aria-label="Open the “Little but not little” card" aria-haspopup="dialog" data-card-index="1">
                   <span class="card-layer card-back">
-                    <img src="assets/img/theme-little-back.webp" alt="" width="1600" height="1600" loading="lazy" decoding="async" draggable="false">
+                    <img src="assets/img/theme-little-back.webp" alt="A sleeping child with long golden hair beneath a dark starry sky, with the words “Dream Sweet”" width="1600" height="1600" loading="lazy" decoding="async" draggable="false">
                   </span>
                   <span class="card-layer card-front">
                     <img src="assets/img/theme-little-front.webp" alt="A small child bathed in soft rays of light" width="1569" height="1600" loading="lazy" decoding="async" draggable="false">
@@ -98,7 +102,7 @@
                 <h2 class="theme-title">Wishes</h2>
                 <button class="card-stack" type="button" aria-label="Open the “Wishes” card" aria-haspopup="dialog" data-card-index="2">
                   <span class="card-layer card-back">
-                    <img src="assets/img/theme-wishes-back.webp" alt="" width="1600" height="1147" loading="lazy" decoding="async" draggable="false">
+                    <img src="assets/img/theme-wishes-back.webp" alt="A girl with a little sprout on her head beneath a teal sky, with the words “Best Wishes”" width="1600" height="1147" loading="lazy" decoding="async" draggable="false">
                   </span>
                   <span class="card-layer card-front">
                     <img src="assets/img/theme-wishes-front.webp" alt="A resting figure curled in golden hair with the words “Don’t overthink”" width="1600" height="1118" loading="lazy" decoding="async" draggable="false">
@@ -110,7 +114,7 @@
                 <h2 class="theme-title">Nurture yourself</h2>
                 <button class="card-stack" type="button" aria-label="Open the “Nurture yourself” card" aria-haspopup="dialog" data-card-index="3">
                   <span class="card-layer card-back">
-                    <img src="assets/img/theme-nurture-back.webp" alt="" width="1400" height="1400" loading="lazy" decoding="async" draggable="false">
+                    <img src="assets/img/theme-nurture-back.webp" alt="A mountain landscape with a beam of sunlight falling through clouds onto tall grass" width="1400" height="1400" loading="lazy" decoding="async" draggable="false">
                   </span>
                   <span class="card-layer card-front">
                     <img src="assets/img/theme-nurture-front.webp" alt="Gentle footsteps walking across pale blue rippling water" width="1600" height="1600" loading="lazy" decoding="async" draggable="false">
@@ -122,7 +126,7 @@
                 <h2 class="theme-title">Christmas &amp; New Year</h2>
                 <button class="card-stack" type="button" aria-label="Open the “Christmas &amp; New Year” card" aria-haspopup="dialog" data-card-index="4">
                   <span class="card-layer card-back">
-                    <img src="assets/img/theme-christmas-back.webp" alt="" width="1600" height="1039" loading="lazy" decoding="async" draggable="false">
+                    <img src="assets/img/theme-christmas-back.webp" alt="A small sleeping house wrapped in a dark, starry swirl, with the words “Merry Christmas”" width="1600" height="1039" loading="lazy" decoding="async" draggable="false">
                   </span>
                   <span class="card-layer card-front">
                     <img src="assets/img/theme-christmas-front.webp" alt="A cosy house with glowing windows beneath a bright moon, with the words “Merry Christmas and a Happy New Year”" width="1600" height="1105" loading="lazy" decoding="async" draggable="false">
@@ -210,10 +214,10 @@
     <button class="modal-close" id="modalClose" type="button" aria-label="Close card">
       <span aria-hidden="true">×</span>
     </button>
-    <button class="modal-nav modal-prev" id="modalPrev" type="button" aria-label="Previous card">
+    <button class="modal-nav modal-prev" id="modalPrev" type="button" aria-label="Previous illustration">
       <span aria-hidden="true">←</span>
     </button>
-    <button class="modal-nav modal-next" id="modalNext" type="button" aria-label="Next card">
+    <button class="modal-nav modal-next" id="modalNext" type="button" aria-label="Next illustration">
       <span aria-hidden="true">→</span>
     </button>
     <div class="modal-stack" id="modalStack" data-theme="inner">
@@ -224,6 +228,7 @@
         <img id="modalFrontImg" src="" alt="" draggable="false">
       </div>
     </div>
+    <div class="modal-dots" id="modalDots" aria-hidden="true"></div>
     <p class="modal-title" id="modalTitle"></p>
   </div>
 
